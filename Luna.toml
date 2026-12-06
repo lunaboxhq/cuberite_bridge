@@ -1,0 +1,39 @@
+[package]
+name = "cuberite_bridge"
+version = "0.1.0"
+description = "Cuberite for luna-side code: the server's API through luna bridge"
+
+# `luna task` runs these (internals/specs/luna-task.md): `luna task check` before a commit.
+[tasks.check]
+desc = "Format check, lint and tests: what to run before a commit"
+depends = ["fmt", "lint", "test"]
+
+[tasks.fmt]
+luna = ["fmt", "--check"]
+
+[tasks.lint]
+luna = ["lint"]
+
+[tasks.engine]
+desc = "Download the Cuberite this package is tested against (pinned in scripts/pin.lua) into build/engine/"
+script = "scripts/engine.lua"
+
+[tasks.test]
+luna = ["test"]
+
+# A library: no entry point.
+[build]
+entry = false
+
+[lint]
+globals = ["cRoot", "cPluginManager", "LOG"]
+
+# Defaults; uncomment to change them.
+# [test]
+# paths = ["tests", "src"]
+# timeout = 60                # seconds per file; 0 = none
+# jobs = 0                    # files in parallel; 0 = the number of cores
+#
+# [fmt]                       # luna fmt: any option of its style (internals/specs/luna-fmt.md)
+# indent_size = 2
+# max_line_length = 120
