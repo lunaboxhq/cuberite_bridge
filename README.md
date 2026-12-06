@@ -12,7 +12,7 @@ In the server's directory (a luna bridge project: `luna bridge init` once, next 
 
 ```sh
 luna bridge init
-luna bridge add github.com/wux4an/cuberite_bridge
+luna bridge add github.com/lunaboxhq/cuberite_bridge
 ```
 
 ## Use
@@ -25,7 +25,7 @@ local luna
 
 function Initialize(Plugin)
   luna = require("luna")
-  luna.use("github.com/wux4an/cuberite_bridge/cuberite_bridge").install()
+  luna.use("github.com/lunaboxhq/cuberite_bridge/cuberite_bridge").install()
   cPluginManager.AddHook(cPluginManager.HOOK_TICK, function() luna.update() end)
   cPluginManager.AddHook(cPluginManager.HOOK_CHAT, function(player, message)
     luna.async("chat.record", player:GetName(), message)

@@ -1,5 +1,5 @@
 -- cuberite_bridge's engine side: runs inside Cuberite (Lua 5.1), loaded by
--- `luna.use("github.com/wux4an/cuberite_bridge/cuberite_bridge")`. `install()` offers the server's API to the luna
+-- `luna.use("github.com/lunaboxhq/cuberite_bridge/cuberite_bridge")`. `install()` offers the server's API to the luna
 -- side through `luna.expose`, so luna-side code calls `require("cuberite_bridge").player_pos("ana")`
 -- (see src/cuberite_bridge.lua). Call it in the plugin's Initialize, and `luna.update()` from a tick hook.
 local luna = ...

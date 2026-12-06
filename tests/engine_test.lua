@@ -72,7 +72,7 @@ end
 local function check()
   luna = require("luna")
   luna.config{ server = "attach", timeout = 30 }
-  local bridge = luna.use("github.com/wux4an/cuberite_bridge/cuberite_bridge")
+  local bridge = luna.use("github.com/lunaboxhq/cuberite_bridge/cuberite_bridge")
   local offered = bridge.install()
   table.sort(offered)
   say("offered", table.concat(offered, ","))
@@ -149,7 +149,7 @@ local function run_server()
   assert(init.ok, init.stderr)
   -- the package, laid out as `luna bridge add` leaves it: the luna side as a module, the engine side in the mirror
   write(work .. "/bridge/cuberite_bridge.lua", assert(fs.read(root .. "/src/cuberite_bridge.lua")))
-  write(work .. "/.luna/deps/github.com%2Fwux4an%2Fcuberite_bridge/cuberite_bridge/engine.lua",
+  write(work .. "/.luna/deps/github.com%2Flunaboxhq%2Fcuberite_bridge/cuberite_bridge/engine.lua",
     assert(fs.read(root .. "/src/cuberite_bridge/engine.lua")))
   write(work .. "/bridge/ui.lua", UI)
   write(work .. "/settings.ini", SETTINGS:format(free_port()))

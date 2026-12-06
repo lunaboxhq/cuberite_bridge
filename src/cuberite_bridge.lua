@@ -4,7 +4,7 @@
 --     local cuberite = require("cuberite_bridge")
 --     local x, y, z = cuberite.player_pos("ana")
 --
--- In the plugin, once, in Initialize: `luna.use("github.com/wux4an/cuberite_bridge/cuberite_bridge").install()`.
+-- In the plugin, once, in Initialize: `luna.use("github.com/lunaboxhq/cuberite_bridge/cuberite_bridge").install()`.
 local bridge = require("@std.bridge")
 
 ---@class cuberite_bridge.cuberite
