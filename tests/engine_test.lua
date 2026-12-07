@@ -86,6 +86,9 @@ local function check()
   say("pos", luna.call("ui.pos", "nobody"))
   say("tell", luna.call("ui.tell", "nobody", "hi"))
   say("shout", luna.call("ui.shout", "listen"))
+  say("health", luna.call("ui.health", "nobody"))
+  say("worlds", luna.call("ui.worlds"))
+  say("time", type(luna.call("ui.time")))
   local job = luna.async("ui.world")
   while not job:done() do luna.update() end
   say("async", job:result())
@@ -116,6 +119,9 @@ function M.log(text) cuberite.log(text) return true end
 function M.names() return cuberite.player_names() end
 function M.pos(name) return cuberite.player_pos(name) end
 function M.tell(name, text) return cuberite.send_message(name, text) end
+function M.health(name) return cuberite.player_health(name) end
+function M.worlds() return cuberite.world_names() end
+function M.time() return cuberite.world_time() end
 function M.shout(text) cuberite.broadcast_chat(text) return true end
 return M
 ]]
@@ -207,6 +213,9 @@ else
     test.eq(seen.pos, "nil\tnil\tnil")
     test.eq(seen.tell, "false")
     test.eq(seen.shout, "true")
+    test.eq(seen.health, "nil")
+    test.ok(seen.worlds:find("^table"), seen.worlds)
+    test.eq(seen.time, "number")
     test.eq(seen.async, "world")
   end)
 end

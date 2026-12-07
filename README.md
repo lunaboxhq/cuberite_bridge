@@ -52,7 +52,13 @@ end
 return M
 ```
 
-What is offered: `log`, `broadcast_chat`, `player_names`, `player_pos`, `send_message` and `world_name`.
+What is offered (see [docs/API.md](docs/API.md) for each function):
+
+- server: `log`, `broadcast_chat`, `console_command`
+- players: `player_names`, `player_pos`, `send_message`, `player_health`, `player_food`, `player_gamemode`,
+  `player_world`, `kick_player`
+- worlds: `world_name`, `world_names`, `world_time`, `set_world_time`
+
 `install(api)` takes the table that holds `cRoot` and `LOG` (the global table by default) and returns the names it
 offered. Luna's `luna.expose` is the way to add more of the server's API in your own plugin.
 
@@ -62,11 +68,18 @@ offered. Luna's `luna.expose` is the way to add more of the server's API in your
 |---|---|
 | `src/cuberite_bridge.lua` | the luna side: LuaLS annotations of the API, `require("cuberite_bridge")` |
 | `src/cuberite_bridge/engine.lua` | the engine side: `luna.expose` of the server's functions, loaded by `luna.use` |
+| `scripts/engine.lua`, `scripts/pin.lua` | `luna task engine`: downloads the pinned Cuberite |
+| `tests/engine_unit_test.lua` | the engine side against fakes of `luna` and `cRoot` (no server needed) |
+| `tests/engine_test.lua` | the real Cuberite, headless, both ways |
+| `docs/API.md` | the API reference |
 
 That is the contract of a bridge package (luna's `internals/specs/luna-bridge.md`): the engine side of a module `m` is
 `m/engine.lua`.
 
 ## Tests
+
+`luna task check` runs the format check, the lint and the tests; `luna test` runs only the tests. The unit tests
+(`tests/engine_unit_test.lua`) need nothing else; the server test is skipped when Cuberite is not downloaded.
 
 The tests run the real Cuberite, headless: a server with one world and a plugin that uses the SDK through this
 package, with `luna bridge serve` beside it. The plugin calls luna (`luna.std`, `luna.call`, `luna.async`), luna-side
@@ -90,4 +103,4 @@ a player that is not online (`nil` position, `false` for a message).
 
 ## License
 
-MPL-2.0.
+MIT (see `LICENSE`).
