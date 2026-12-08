@@ -98,8 +98,12 @@ into a new directory under `build/engine/`. If that build is ever removed from t
 (URL and hash together). Without the download, or on a machine that cannot run it (Cuberite's binary is glibc), the
 test is skipped with the reason.
 
-The players' functions are tested with nobody connected (no Minecraft client joins a headless test): the answers for
-a player that is not online (`nil` position, `false` for a message).
+The server runs offline (`Authenticate=0`) and the test joins it with a minimal Minecraft client written in Lua
+(`tests/mc_client.lua`, protocol 340 = 1.12.2 over `@std.net`; no extra dependency). So `player_names`, `player_pos`,
+`send_message`, `player_health`, `player_food`, `player_gamemode`, `player_world` and `kick_player` run against a real
+player (the client then must be disconnected by the kick), `set_world_time`/`world_time` against the real clock, and
+`console_command` by the output of a `say`. With nobody connected they answer `nil`/`false`, which is tested too. If
+the client cannot connect or log in on a machine, the test prints a note and leaves out only the player part.
 
 ## License
 

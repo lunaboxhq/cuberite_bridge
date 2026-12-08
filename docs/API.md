@@ -33,7 +33,7 @@ offered names (`"cuberite.log"`, ...). Call it once, in the plugin's `Initialize
 | `send_message(name, text)` | `true`, or `false` when not online | `cPlayer:SendMessageInfo` |
 | `player_health(name)` | health (0 to 20) or `nil` | `cPlayer:GetHealth` |
 | `player_food(name)` | food level (0 to 20) or `nil` | `cPlayer:GetFoodLevel` |
-| `player_gamemode(name)` | 0 survival, 1 creative, 2 adventure, 3 spectator, or `nil` | `cPlayer:GetGameMode` |
+| `player_gamemode(name)` | 0 survival, 1 creative, 2 adventure, 3 spectator, or `nil` | `cPlayer:GetEffectiveGameMode` (the world's mode when the player has none of its own) |
 | `player_world(name)` | the world's name or `nil` | `cPlayer:GetWorld`, `cWorld:GetName` |
 | `kick_player(name, reason)` | `true`, or `false` when not online | `cClientHandle:Kick` |
 

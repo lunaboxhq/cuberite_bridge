@@ -24,7 +24,7 @@ local function fake_player(name, x, y, z)
 
   function player:GetFoodLevel() return 12 end
 
-  function player:GetGameMode() return 1 end
+  function player:GetEffectiveGameMode() return 1 end
 
   function player:GetWorld() return { GetName = function() return "nether" end } end
 
