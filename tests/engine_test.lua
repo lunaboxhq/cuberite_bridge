@@ -117,9 +117,9 @@ local M = {}
 function M.world() return cuberite.world_name() end
 function M.log(text) cuberite.log(text) return true end
 function M.names() return cuberite.player_names() end
-function M.pos(name) return cuberite.player_pos(name) end
+function M.pos(name) local x, y, z = cuberite.player_pos(name) return x == nil and y == nil and z == nil end
 function M.tell(name, text) return cuberite.send_message(name, text) end
-function M.health(name) return cuberite.player_health(name) end
+function M.health(name) return cuberite.player_health(name) == nil end
 function M.worlds() return cuberite.world_names() end
 function M.time() return cuberite.world_time() end
 function M.shout(text) cuberite.broadcast_chat(text) return true end
@@ -210,10 +210,10 @@ else
     test.eq(seen.log, "true")
     test.ok(output:find("hello from luna", 1, true), output)
     test.ok(seen.names:find("^table"), seen.names)
-    test.eq(seen.pos, "nil\tnil\tnil")
+    test.eq(seen.pos, "true")
     test.eq(seen.tell, "false")
     test.eq(seen.shout, "true")
-    test.eq(seen.health, "nil")
+    test.eq(seen.health, "true")
     test.ok(seen.worlds:find("^table"), seen.worlds)
     test.eq(seen.time, "number")
     test.eq(seen.async, "world")

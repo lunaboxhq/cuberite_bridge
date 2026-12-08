@@ -13,18 +13,28 @@ end
 local function fake_player(name, x, y, z)
   local player = { name = name, messages = {}, kicked = nil }
   function player:GetName() return self.name end
+
   function player:GetPosX() return x end
+
   function player:GetPosY() return y end
+
   function player:GetPosZ() return z end
+
   function player:GetHealth() return 17 end
+
   function player:GetFoodLevel() return 12 end
+
   function player:GetGameMode() return 1 end
+
   function player:GetWorld() return { GetName = function() return "nether" end } end
+
   function player:SendMessageInfo(text) self.messages[#self.messages + 1] = text end
+
   function player:GetClientHandle()
-    local player = self
-    return { Kick = function(_, reason) player.kicked = reason end }
+    local owner = self
+    return { Kick = function(_, reason) owner.kicked = reason end }
   end
+
   return player
 end
 
@@ -32,24 +42,34 @@ local function fake_api()
   local ana = fake_player("ana", 1, 64, -3)
   local world = { name = "world", time = 100 }
   function world:GetName() return self.name end
+
   function world:GetTimeOfDay() return self.time end
+
   function world:SetTimeOfDay(time) self.time = time end
+
   local nether = { name = "nether", time = 5 }
   nether.GetName, nether.GetTimeOfDay, nether.SetTimeOfDay = world.GetName, world.GetTimeOfDay, world.SetTimeOfDay
   local root = { chat = {}, commands = {}, players = { ana }, worlds = { world, nether } }
   function root:BroadcastChat(text) self.chat[#self.chat + 1] = text end
+
   function root:ForEachPlayer(fn) for _, p in ipairs(self.players) do fn(p) end end
+
   function root:ForEachWorld(fn) for _, w in ipairs(self.worlds) do fn(w) end end
+
   function root:FindAndDoWithPlayer(name, fn)
     for _, p in ipairs(self.players) do
       if p.name:lower():find(name:lower(), 1, true) == 1 then return fn(p) end
     end
   end
+
   function root:GetDefaultWorld() return world end
+
   function root:GetWorld(name)
     for _, w in ipairs(self.worlds) do if w.name == name then return w end end
   end
+
   function root:QueueExecuteConsoleCommand(command) self.commands[#self.commands + 1] = command end
+
   local logged = {}
   return { cRoot = { Get = function() return root end }, LOG = function(text) logged[#logged + 1] = text end },
     root, ana, logged

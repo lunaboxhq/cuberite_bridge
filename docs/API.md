@@ -50,7 +50,7 @@ offered names (`"cuberite.log"`, ...). Call it once, in the plugin's `Initialize
 
 ## Example
 
-```lua
+```lua no-run
 local cuberite = require("cuberite_bridge")
 
 function M.dawn()

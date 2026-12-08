@@ -25,7 +25,8 @@ function M.install(api)
   ---Runs `fn(player)` on the player called `name` (a case-insensitive prefix match, as Cuberite finds players).
   ---Returns whatever `fn` returns, or nil when nobody is online by that name.
   local function with_player(name, fn)
-    local found, a, b, c = false, nil, nil, nil
+    local found = false
+    local a, b, c
     root():FindAndDoWithPlayer(name, function(player)
       found = true
       a, b, c = fn(player)
