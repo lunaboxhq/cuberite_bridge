@@ -14,15 +14,20 @@ local time = require("@std.time")
 
 local root = assert(env.cwd())
 local luna = assert(env.executable())
-local server = root .. "/" .. pin.dir .. "/" .. pin.server
+local system = pin.systems[env.os]
+local server = system and root .. "/" .. system.dir .. "/" .. pin.server
 
 ---Why Cuberite cannot run here, or nil.
 local function unavailable()
+  if not system then return "no Cuberite is pinned for " .. env.os end
   if not fs.is_file(server .. "/Cuberite") then
-    return "Cuberite " .. pin.version .. " is not downloaded: run `luna task engine`"
+    return "Cuberite " .. system.version .. " is not downloaded: run `luna task engine`"
   end
-  if not fs.is_file("/lib64/ld-linux-x86-64.so.2") then
+  if env.os == "linux" and not fs.is_file("/lib64/ld-linux-x86-64.so.2") then
     return "Cuberite is a glibc program and this machine has no /lib64/ld-linux-x86-64.so.2"
+  end
+  if env.os == "macos" and env.arch ~= "amd64" and not fs.is_file("/Library/Apple/usr/share/rosetta/rosetta") then
+    return "Cuberite's macOS build is x86_64 and this Mac has no Rosetta"
   end
 end
 
@@ -204,11 +209,11 @@ local function run_server()
   local project = assert(fs.realpath(assert(fs.temp_dir({ prefix = "cuberite_bridge-" }))))
   local base = {
     LUNA_CACHE_DIR = project .. "/cache",
-    XDG_RUNTIME_DIR = project .. "/run",
     HOME = project .. "/home",
     LUNA_LANG = "en",
   }
-  assert(fs.mkdir(project .. "/run", { parents = true, mode = "700" }))
+  -- (the host's directory is under the cache, `<cache>/run`)
+  assert(fs.mkdir(project .. "/cache", { parents = true }))
   -- the server's directory is the bridge's project: the SDK, Luna.toml and bridge/ sit beside Cuberite
   assert(fs.copy(server, project .. "/server", { recursive = true }))
   local work = project .. "/server"
@@ -227,8 +232,8 @@ local function run_server()
   }))
   local ok, result = pcall(function()
     wait(function()
-      for _, name in ipairs(fs.list(project .. "/run") or {}) do
-        if fs.exists(project .. "/run/" .. name .. "/token") then return true end
+      for _, name in ipairs(fs.list(project .. "/cache/run") or {}) do
+        if fs.exists(project .. "/cache/run/" .. name .. "/token") then return true end
       end
     end, "the host to serve", 30)
     -- stdin stays open: the console of a server that reads an end of file stops it

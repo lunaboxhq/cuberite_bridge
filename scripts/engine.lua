@@ -9,12 +9,15 @@ local fs = require("@std.fs")
 local http = require("@std.http.client")
 local pin = require("pin")
 
+local system = pin.systems[env.os]
+if not system then error("engine: no Cuberite is pinned for " .. env.os, 0) end
+
 local root = assert(env.cwd())
-local target = root .. "/" .. pin.dir
+local target = root .. "/" .. system.dir
 local stamp = target .. "/ok"
 
-if fs.read(stamp) == pin.sha256 .. "\n" and fs.is_file(target .. "/" .. pin.server .. "/Cuberite") then
-  print(("%s %s is already in %s"):format(pin.name, pin.version, pin.dir))
+if fs.read(stamp) == system.sha256 .. "\n" and fs.is_file(target .. "/" .. pin.server .. "/Cuberite") then
+  print(("%s %s is already in %s"):format(pin.name, system.version, system.dir))
   return
 end
 
@@ -22,21 +25,21 @@ end
 if fs.exists(target) then assert(fs.remove(target, { recursive = true })) end
 assert(fs.mkdir(target, { parents = true }))
 
-print("downloading " .. pin.url)
-local response, message = http.fetch(pin.url, { timeout = 300 })
+print("downloading " .. system.url)
+local response, message = http.fetch(system.url, { timeout = 300 })
 if not response then error("engine: " .. tostring(message), 0) end
-if not response.ok then error(("engine: %s answered %d"):format(pin.url, response.status), 0) end
+if not response.ok then error(("engine: %s answered %d"):format(system.url, response.status), 0) end
 local data = assert(response:body())
 local digest = crypto.hash("sha256", data)
-if digest ~= pin.sha256 then
+if digest ~= system.sha256 then
   assert(fs.remove(target, { recursive = true }))
-  error(("engine: sha256 mismatch: expected %s, got %s"):format(pin.sha256, digest), 0)
+  error(("engine: sha256 mismatch: expected %s, got %s"):format(system.sha256, digest), 0)
 end
-assert(fs.write(target .. "/" .. pin.file, data))
+assert(fs.write(target .. "/" .. system.file, data))
 
-assert(archive.extract(target .. "/" .. pin.file, target .. "/" .. pin.server))
+assert(archive.extract(target .. "/" .. system.file, target .. "/" .. pin.server))
 if not fs.is_file(target .. "/" .. pin.server .. "/Cuberite") then
   error("engine: the archive has no Cuberite program", 0)
 end
-assert(fs.write(stamp, pin.sha256 .. "\n"))
-print(("%s %s is ready in %s"):format(pin.name, pin.version, pin.dir))
+assert(fs.write(stamp, system.sha256 .. "\n"))
+print(("%s %s is ready in %s"):format(pin.name, system.version, system.dir))

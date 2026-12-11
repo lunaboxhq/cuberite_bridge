@@ -1,0 +1,63 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  LUNA_VERSION: "0.2.0"
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Cuberite is a server, so it runs headless anywhere. Linux x86_64 and macOS x86_64 builds are pinned
+        # (scripts/pin.lua; the Mac runner is arm64 and runs the x86_64 build through Rosetta).
+        # windows-latest is left out on purpose: Cuberite's Windows builds come only from AppVeyor, whose artifacts
+        # expire, so there is no build to pin by sha256.
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install luna (Linux and macOS)
+        if: runner.os != 'Windows'
+        shell: sh
+        env:
+          LUNA_HOME: ${{ runner.temp }}/luna
+        run: |
+          curl -fsSL https://lunabox.netlify.app/install.sh | sh -s -- --version "$LUNA_VERSION"
+          echo "$LUNA_HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Install luna (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          LUNA_HOME: ${{ runner.temp }}\luna
+        run: |
+          Invoke-WebRequest https://lunabox.netlify.app/install.ps1 -OutFile "$env:RUNNER_TEMP\install.ps1"
+          & "$env:RUNNER_TEMP\install.ps1" -Version $env:LUNA_VERSION -NoPath
+          "$env:LUNA_HOME\current" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - run: luna version
+
+      # The engine is pinned by URL and sha256 in scripts/pin.lua: the cache is keyed by that file.
+      - name: Cache the engine
+        uses: actions/cache@v4
+        with:
+          path: build/engine
+          key: engine-${{ runner.os }}-${{ hashFiles('scripts/pin.lua') }}
+
+      - name: Install Rosetta (Cuberite's macOS build is x86_64)
+        if: runner.os == 'macOS'
+        run: softwareupdate --install-rosetta --agree-to-license
+
+      - run: luna task engine
+
+      - run: luna test

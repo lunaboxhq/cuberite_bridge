@@ -4,7 +4,7 @@
 (5.1) and reaches luna's `@std` (JSON, SQLite, HTTP…) through luna's SDK. This package adds the other direction:
 luna-side code calls the server's API (chat, players, the world) with annotations, so the editor completes it.
 
-Tested against **Cuberite Linux x86_64 build #445** (7 August 2025), headless.
+Tested against **Cuberite Linux x86_64 build #445** (7 August 2025) and **macOS x86_64 build #576**, headless. CI runs it on Linux and macOS with luna 0.2.0 (no Windows: see Tests).
 
 ## Install
 
@@ -95,8 +95,11 @@ successful one, and the continuous integration (builds.cuberite.org) is not prom
 #445's artifact by URL and records its sha256, so the test always runs the same server. `luna task engine` checks the
 hash before it trusts anything and unpacks the archive with `@std.archive` (which cannot write outside its target)
 into a new directory under `build/engine/`. If that build is ever removed from the CI, move the pin to a newer one
-(URL and hash together). Without the download, or on a machine that cannot run it (Cuberite's binary is glibc), the
-test is skipped with the reason.
+(URL and hash together). `scripts/pin.lua` pins one build per system (Linux, and macOS's `darwin-x86_64` job; an arm64 Mac
+needs Rosetta). There is no Windows pin: Cuberite's Windows builds exist only as AppVeyor artifacts, which expire. Without
+the download, or on a machine that cannot run it (Cuberite's Linux binary is glibc), the test is skipped with the reason.
+
+Cuberite's Lua API has no sleep, so the package leaves the SDK's default waiting (the system's `sleep`) as it is.
 
 The server runs offline (`Authenticate=0`) and the test joins it with a minimal Minecraft client written in Lua
 (`tests/mc_client.lua`, protocol 340 = 1.12.2 over `@std.net`; no extra dependency). So `player_names`, `player_pos`,
